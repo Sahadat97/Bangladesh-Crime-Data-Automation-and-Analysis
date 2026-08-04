@@ -5,6 +5,8 @@ links to one month's PDF report. This module walks the paginated listing and
 returns one record per month: {title, month, year, upload_date, pdf_url}.
 """
 import re
+import time
+
 import requests
 from bs4 import BeautifulSoup
 
@@ -14,10 +16,25 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 MONTH_RE = re.compile(r"Crime Statistics,\s*([A-Za-z]+)-?(\d{4})", re.IGNORECASE)
 
 
-def fetch_listing_page(page: int):
-    """Returns list of dicts for one listing page, or [] if the page has no rows."""
-    resp = requests.get(LISTING_URL, params={"page": page}, headers=HEADERS, timeout=30)
-    resp.raise_for_status()
+def fetch_listing_page(page: int, attempts: int = 3):
+    """Returns list of dicts for one listing page, or [] if the page has no rows.
+    Retries transient connection issues; a sustained outage (the site
+    refusing every attempt) still raises after exhausting them.
+    """
+    last_error = None
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.get(LISTING_URL, params={"page": page}, headers=HEADERS, timeout=30)
+            resp.raise_for_status()
+            break
+        except requests.exceptions.RequestException as e:
+            last_error = e
+            print(f"  [listing page {page}] attempt {attempt}/{attempts} failed: {e}")
+            if attempt < attempts:
+                time.sleep(5 * attempt)
+    else:
+        raise last_error
+
     soup = BeautifulSoup(resp.text, "html.parser")
 
     table = soup.find("table")
