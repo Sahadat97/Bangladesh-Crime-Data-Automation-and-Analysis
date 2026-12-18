@@ -16,17 +16,21 @@ pipeline (same as before this API was added).
 """
 from pathlib import Path
 
+import os
+
 import pandas as pd
 from bs4 import BeautifulSoup
 
 from extract_pdf_table import COLUMNS, TITLE_RE, UNITS
 from paddleocr_vl_api import run_ocr_pdf
 from pipeline import DATA_DIR, PDF_DIR, download_pdf, infer_caption, run, slugify_title
+from schema import triage_page
 from scrape_listing import fetch_all_listings
 
 CSV_DIR_PADDLE = DATA_DIR / "monthly_csv_paddle"
 MASTER_PATH_PADDLE = DATA_DIR / "bd_crime_monthly_master_paddle.csv"
 BLANKS_PATH_PADDLE = DATA_DIR / "blanks_review_paddle.csv"
+REJECTED_PATH = DATA_DIR / "rejected_rows.csv"
 
 
 def build_page_dataframe(markdown_text):
@@ -83,6 +87,18 @@ def parse_caption(markdown_text):
     return label, int(year), is_range
 
 
+def write_job_summary(pages_ok, pages_rejected, rejected):
+    """Appends a short report to the GitHub Actions job summary, if running there."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = ["### Data validation", f"- Pages published: **{pages_ok}**", f"- Pages rejected: **{pages_rejected}**"]
+    for r in rejected[:10]:
+        lines.append(f"  - {r['month']} {r['year']} / {r['unit']}: {r['error'][:200]}")
+    with open(path, "a") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def run_api():
     """Incremental: a PDF whose filename already appears in the existing
     master's source_pdf column is skipped entirely (no download, no API
@@ -90,6 +106,11 @@ def run_api():
     record once published, so this is safe, and it's what makes a recurring
     monthly job cheap - only the (typically one) new month actually hits
     the paid API.
+
+    Every page is validated (schema.triage_page) before it is published. A
+    page with any invalid cell, or whose unit rows don't add up to its own
+    Total row, is quarantined into data/rejected_rows.csv and left out of
+    the master. A quarantined single-month PDF is retried on the next run.
     """
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     CSV_DIR_PADDLE.mkdir(parents=True, exist_ok=True)
@@ -103,6 +124,9 @@ def run_api():
 
     new_blanks = []
     new_frames = []
+    new_rejected = []
+    pages_ok = 0
+    pages_rejected = 0
 
     for entry in listings:
         pdf_path = PDF_DIR / f"{slugify_title(entry['title'])}.pdf"
@@ -156,31 +180,43 @@ def run_api():
 
             df["month"] = month
             df["year"] = year
-
-            label = f"{month} {year}"
-            csv_name = f"{year}-{slugify_title(str(month))}.csv" if year else f"{pdf_path.stem}-p{page_index}.csv"
-            csv_path = CSV_DIR_PADDLE / csv_name
-            df.to_csv(csv_path, index=False)
             df["is_annual_total"] = is_annual
             df["source_pdf"] = pdf_path.name
+
+            label = f"{month} {year}"
+            ok, rejected = triage_page(df)
+            if not ok:
+                pages_rejected += 1
+                for r in rejected:
+                    new_rejected.append({
+                        "source": entry["title"], "page": page_index,
+                        "month": month, "year": year, "unit": r["unit"],
+                        "error": r["error"], "raw": r["raw"],
+                    })
+                print(f"  page {page_index}: {label} - REJECTED ({len(rejected)} problem(s)); first: {rejected[0]['error'][:140]}")
+                continue
+
+            pages_ok += 1
+            csv_name = f"{year}-{slugify_title(str(month))}.csv" if year else f"{pdf_path.stem}-p{page_index}.csv"
+            csv_path = CSV_DIR_PADDLE / csv_name
+            df[COLUMNS + ["month", "year"]].to_csv(csv_path, index=False)
             new_frames.append(df)
+            print(f"  page {page_index}: {label} -> {csv_path.name} (valid)")
 
-            numeric_cols = [c for c in COLUMNS if c != "unit_name"]
-            blanks_in_page = 0
-            for _, row in df.iterrows():
-                for col in numeric_cols:
-                    if pd.isna(row[col]):
-                        new_blanks.append({
-                            "source": entry["title"], "page": page_index,
-                            "month": month, "year": year, "unit": row["unit_name"],
-                            "column": col, "note": "",
-                        })
-                        blanks_in_page += 1
-            print(f"  page {page_index}: {label} -> {csv_path.name} ({blanks_in_page} blanks)")
-
-    if not new_frames and not new_blanks:
+    if not new_frames and not new_blanks and not new_rejected:
         print("\nNothing new to process.")
         return
+
+    print(f"\nValidation: {pages_ok} page(s) passed, {pages_rejected} rejected")
+    write_job_summary(pages_ok, pages_rejected, new_rejected)
+
+    if new_rejected:
+        rejected_df = pd.DataFrame(new_rejected)
+        if REJECTED_PATH.exists():
+            rejected_df = pd.concat([pd.read_csv(REJECTED_PATH), rejected_df], ignore_index=True)
+        rejected_df = rejected_df.drop_duplicates(["source", "page", "unit", "error"], keep="last")
+        rejected_df.to_csv(REJECTED_PATH, index=False)
+        print(f"{len(new_rejected)} rejected row(s) logged -> {REJECTED_PATH}")
 
     if new_blanks:
         blanks_df = pd.DataFrame(new_blanks)

@@ -82,6 +82,13 @@ Since the pipeline is incremental, a run where nothing new has been
 published yet does no OCR work. The Streamlit Cloud app auto-redeploys
 whenever new data is pushed.
 
+Every parsed page is validated with Pydantic (`scraper/schema.py`) before it
+can be published: all 17 counts must be whole numbers of 0 or more, the
+totals must add up within each row, and the unit rows must add up to the
+page's own `Total` row. A page that fails is quarantined in
+`data/rejected_rows.csv` (with the error and the raw values) and left out of
+the master, and the run reports how many pages passed and failed.
+
 ## 📈 Dashboard
 
 **`app/app.py`** is a [Streamlit](https://streamlit.io/) dashboard for
@@ -145,6 +152,7 @@ scraper/
   scrape_year_table.py    # scrapes 2010-2019 annual HTML tables
   extract_pdf_table.py    # OCR + table extraction from scanned PDFs (Vision or local PaddleOCR)
   paddleocr_vl_api.py     # client for the hosted PaddleOCR-VL API
+  schema.py               # Pydantic row model and page-level validation
   pipeline.py             # Vision / local-PaddleOCR pipeline orchestration
   pipeline_paddle.py      # PaddleOCR-VL API pipeline orchestration - builds the final dataset
   ocr.swift / build.sh    # macOS Vision-based OCR helper (compile with build.sh)
@@ -167,6 +175,7 @@ data/
   bd_crime_monthly_master_paddle.csv   # final master dataset (2010-present)
   blanks_review.csv                    # Vision pipeline's unread cells, for manual review
   blanks_review_paddle.csv             # PaddleOCR-VL pipeline's unread cells, for manual review
+  rejected_rows.csv                    # pages that failed validation and were kept out of the master
 
 bd_gis/
   # Range/Metro unit boundaries and coordinates used by the Crime Map
