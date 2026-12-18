@@ -13,7 +13,7 @@ from typing import Annotated, Literal, Optional
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-from extract_pdf_table import COLUMNS, UNITS
+from constants import UNITS
 
 # 2010-2018 annual tables also list ATU.
 KNOWN_UNITS = set(UNITS) | {"ATU"}

@@ -153,12 +153,17 @@ scraper/
   extract_pdf_table.py    # OCR + table extraction from scanned PDFs (Vision or local PaddleOCR)
   paddleocr_vl_api.py     # client for the hosted PaddleOCR-VL API
   schema.py               # Pydantic row model and page-level validation
+  constants.py            # unit names and column layout shared by the scraper, API and tests
   pipeline.py             # Vision / local-PaddleOCR pipeline orchestration
   pipeline_paddle.py      # PaddleOCR-VL API pipeline orchestration - builds the final dataset
   ocr.swift / build.sh    # macOS Vision-based OCR helper (compile with build.sh)
   bin/ocr                 # compiled OCR binary
   requirements.txt        # scraper/pipeline dependencies
   requirements-paddleocr.txt  # optional deps for the local paddleocr engine
+
+api/
+  main.py                 # FastAPI service over the master dataset (see API)
+  requirements.txt        # API dependencies
 
 app/
   app.py                  # Streamlit dashboard - reads bd_crime_monthly_master_paddle.csv
@@ -188,6 +193,27 @@ bd_gis/
 pip3 install -r scraper/requirements.txt
 ./scraper/build.sh                 # compile the Vision OCR helper (macOS only)
 ```
+
+## 🔌 API
+
+A small read-only FastAPI service serves the validated dataset as JSON,
+reusing the same `CrimeRecord` model as the validation step.
+
+```bash
+pip3 install -r api/requirements.txt
+uvicorn api.main:app --reload      # interactive docs at http://127.0.0.1:8000/docs
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | row count, number of units, latest published month |
+| `GET /units` | all unit names |
+| `GET /records?unit=&year=&month=&annual=&limit=&offset=` | filtered rows, paginated (`limit` up to 1000) |
+| `GET /summary?unit=&year=` | cases per crime type; `unit` defaults to the national `Total` |
+
+`/summary` uses monthly rows where they exist and the annual row for
+2010-2018, so nothing is double-counted. Unknown units return 404 and
+invalid filters return 422.
 
 ## 🧪 Tests
 

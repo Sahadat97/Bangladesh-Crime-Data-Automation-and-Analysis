@@ -34,19 +34,7 @@ import pdfplumber
 SCRAPER_DIR = Path(__file__).parent
 OCR_BIN = SCRAPER_DIR / "bin" / "ocr"
 
-UNITS = [
-    "DMP", "CMP", "KMP", "RMP", "BMP", "SMP", "RPMP", "GMP",
-    "Dhaka Range", "Mymensingh Range", "Chittagong Range", "Sylhet Range",
-    "Khulna Range", "Barishal Range", "Rajshahi Range", "Rangpur Range",
-    "Railway Range", "Total",
-]
-
-COLUMNS = [
-    "unit_name", "dacoity", "robbery", "murder", "speedy_trial", "riot",
-    "woman_child_repression", "kidnapping", "police_assault", "burglary",
-    "theft", "other_cases", "r_arms_act", "r_explosive_act", "r_narcotics",
-    "r_smuggling", "total_recovery_cases", "total_cases",
-]
+from constants import COLUMNS, UNITS  # noqa: F401  (re-exported)
 
 TITLE_RE = re.compile(
     r"Crime Statist\w*\s+in\s+([A-Za-z]+)(?:-([A-Za-z]+))?\s+(\d{4})", re.IGNORECASE
