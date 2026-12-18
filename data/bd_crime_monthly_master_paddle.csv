@@ -620,7 +620,7 @@ SMP,0.0,0,5,13,0.0,13,0,3,4,10,67,0,0,32,3,35,150.0,June,2023,False,crime-statis
 RPMP,0.0,0,0,0,0.0,13,0,0,0,8,44,0,0,32,1,33,98.0,June,2023,False,crime-statistics-2023.pdf
 GMP,1.0,3,10,0,0.0,22,3,1,2,7,94,1,0,81,1,83,226.0,June,2023,False,crime-statistics-2023.pdf
 Dhaka Range,11.0,24,54,22,0.0,334,10,5,35,136,1075,10,0,970,6,986,2692.0,June,2023,False,crime-statistics-2023.pdf
-Mymensingh Range,0.0,-1,11,8,0.0,174,1,2,8,48,497,0,4,303,42,349,1099.0,June,2023,False,crime-statistics-2023.pdf
+Mymensingh Range,0.0,1,11,8,0.0,174,1,2,8,48,497,0,4,303,42,349,1099.0,June,2023,False,crime-statistics-2023.pdf
 Chittagong Range,2.0,16,60,7,0.0,184,9,9,32,94,1027,36,3,975,32,1046,2486.0,June,2023,False,crime-statistics-2023.pdf
 Sylhet Range,0.0,0,17,5,0.0,67,1,4,3,63,363,0,0,116,29,145,668.0,June,2023,False,crime-statistics-2023.pdf
 Khulna Range,5.0,5,26,8,0.0,197,2,4,13,80,735,12,2,689,14,717,1792.0,June,2023,False,crime-statistics-2023.pdf
@@ -855,7 +855,7 @@ RPMP,0.0,0,0,0,0.0,7,0,0,0,20,59,0,0,27,0,27,113.0,June,2022,False,crime-statist
 GMP,1.0,4,3,1,0.0,47,3,1,1,13,72,1,0,68,0,69,215.0,June,2022,False,crime-statistics-2022.pdf
 Dhaka Range,16.0,20,60,30,0.0,323,11,10,48,153,1096,20,2,838,0,860,2627.0,June,2022,False,crime-statistics-2022.pdf
 Mymensingh Range,0.0,3,15,12,0.0,218,5,2,7,44,502,3,0,330,29,362,1170.0,June,2022,False,crime-statistics-2022.pdf
-Chittagong Range,5.0,12,38,9,0.0,237,7,6,34,103,903,38,1,1172,20,1231,2584.0,June,2022,False,crime-statistics-2022.pdf
+Chittagong Range,5.0,12,38,8,0.0,237,7,6,34,103,903,38,1,1172,20,1231,2584.0,June,2022,False,crime-statistics-2022.pdf
 Sylhet Range,3.0,3,10,3,0.0,87,0,1,5,36,312,3,1,151,12,167,627.0,June,2022,False,crime-statistics-2022.pdf
 Khulna Range,7.0,4,23,5,0.0,184,3,6,14,74,768,9,1,672,14,696,1784.0,June,2022,False,crime-statistics-2022.pdf
 Barishal Range,4.0,3,12,5,0.0,121,0,6,12,27,355,1,0,221,0,222,767.0,June,2022,False,crime-statistics-2022.pdf
@@ -1665,7 +1665,7 @@ RPMP,1.0,2,3,1,0.0,11,0,0,1,11,28,1,0,64,0,65,123.0,December,2019,False,crime-st
 GMP,3.0,3,5,0,0.0,36,3,0,2,13,73,1,0,212,1,214,352.0,December,2019,False,crime-statistics-2019.pdf
 Dhaka Range,11.0,16,60,6,0.0,266,6,5,28,87,806,14,2,1111,10,1137,2428.0,December,2019,False,crime-statistics-2019.pdf
 Mymensingh Range,0.0,3,13,4,0.0,130,3,1,4,33,434,1,0,520,10,531,1156.0,December,2019,False,crime-statistics-2019.pdf
-Chittagong Range,4.0,7,50,8,0.0,220,4,5,35,73,766,58,2,984,18,1062,2224.0,December,2019,False,crime-statistics-2019.pdf
+Chittagong Range,4.0,7,50,8,0.0,220,4,5,35,73,766,58,2,984,18,1062,2234.0,December,2019,False,crime-statistics-2019.pdf
 Sylhet Range,2.0,4,16,4,0.0,60,1,2,3,39,337,5,0,222,20,247,715.0,December,2019,False,crime-statistics-2019.pdf
 Khulna Range,3.0,5,24,1,0.0,153,0,0,18,39,549,13,2,760,23,798,1590.0,December,2019,False,crime-statistics-2019.pdf
 Barishal Range,3.0,1,11,1,0.0,93,2,0,11,19,383,3,2,286,2,293,817.0,December,2019,False,crime-statistics-2019.pdf
@@ -1673,7 +1673,7 @@ Rajshahi Range,2.0,4,21,4,0.0,204,2,2,5,43,508,15,4,1439,135,1593,2388.0,Decembe
 Rangpur Range,2.0,1,15,1,0.0,149,2,3,12,39,571,1,0,496,81,578,1373.0,December,2019,False,crime-statistics-2019.pdf
 Railway Range,0.0,0,2,0,0.0,0,0,0,0,7,12,1,0,34,13,48,69.0,December,2019,False,crime-statistics-2019.pdf
 Total,33.0,66,250,54,1.0,1610,35,27,219,562,5140,177,22,8409,355,8963,16960.0,December,2019,False,crime-statistics-2019.pdf
-DMP,21.0,155,208,97,2.0,2400,98,73,694,1517,5503,133,32,16880,121,17166,27914.0,January-December,2019,True,crime-statistics-2019.pdf
+DMP,21.0,155,208,97,2.0,2400,98,73,694,1517,5503,133,32,16880,121,17166,27934.0,January-December,2019,True,crime-statistics-2019.pdf
 CMP,2.0,84,85,67,0.0,704,14,35,120,198,1443,694,5,5231,41,5971,8723.0,January-December,2019,True,crime-statistics-2019.pdf
 KMP,2.0,4,18,6,0.0,138,0,2,33,62,357,13,4,1784,24,1825,2447.0,January-December,2019,True,crime-statistics-2019.pdf
 RMP,1.0,33,20,6,3.0,217,16,10,35,61,582,21,0,3838,283,4142,5126.0,January-December,2019,True,crime-statistics-2019.pdf

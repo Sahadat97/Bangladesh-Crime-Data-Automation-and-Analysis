@@ -1,5 +1,5 @@
 unit_name,dacoity,robbery,murder,speedy_trial,riot,woman_child_repression,kidnapping,police_assault,burglary,theft,other_cases,r_arms_act,r_explosive_act,r_narcotics,r_smuggling,total_recovery_cases,total_cases,month,year
-DMP,21,155,208,97,2,2400,98,73,694,1517,5503,133,32,16880,121,17166,27914,January-December,2019
+DMP,21,155,208,97,2,2400,98,73,694,1517,5503,133,32,16880,121,17166,27934,January-December,2019
 CMP,2,84,85,67,0,704,14,35,120,198,1443,694,5,5231,41,5971,8723,January-December,2019
 KMP,2,4,18,6,0,138,0,2,33,62,357,13,4,1784,24,1825,2447,January-December,2019
 RMP,1,33,20,6,3,217,16,10,35,61,582,21,0,3838,283,4142,5126,January-December,2019

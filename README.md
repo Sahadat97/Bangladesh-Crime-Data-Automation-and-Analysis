@@ -133,6 +133,9 @@ that comparison, not used by the dashboard or automation.
 ```
 .github/
   workflows/monthly_update.yml  # scheduled CI job that keeps the final dataset current (see Automation)
+  workflows/ci.yml              # runs the test suite on every push and pull request
+
+tests/                     # pytest suite (parser, scraper, dataset invariants)
 
 docs/
   pipeline-diagram.svg    # architecture diagram used in this README
@@ -151,6 +154,7 @@ scraper/
 
 app/
   app.py                  # Streamlit dashboard - reads bd_crime_monthly_master_paddle.csv
+  transforms.py           # dataframe helpers shared with the tests
   requirements.txt        # dashboard dependencies
 
 data/
@@ -175,6 +179,20 @@ bd_gis/
 pip3 install -r scraper/requirements.txt
 ./scraper/build.sh                 # compile the Vision OCR helper (macOS only)
 ```
+
+## 🧪 Tests
+
+```bash
+pip3 install -r requirements-dev.txt
+pytest -q
+```
+
+The suite needs no network or API token. It covers the table parser, caption
+inference, the listing scraper's retry logic and the dashboard's dedupe step
+on fixture data, plus invariants on the real dataset: no blanks or negatives,
+18 units plus `Total` per period, and every period's unit rows adding up to
+its `Total` row. The monthly workflow runs it before committing, so a bad
+month never reaches `main`.
 
 ## ▶️ Usage
 

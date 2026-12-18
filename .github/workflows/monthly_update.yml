@@ -24,12 +24,15 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install -r scraper/requirements.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Run PaddleOCR-VL pipeline
         env:
           PADDLEOCR_API_TOKEN: ${{ secrets.PADDLEOCR_API_TOKEN }}
         run: python scraper/pipeline_paddle.py
+
+      - name: Run tests (blocks the commit if the new data is bad)
+        run: pytest -q
 
       - name: Commit and push if data changed
         run: |
